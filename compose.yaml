@@ -33,11 +33,6 @@ services:
     networks:
       - rarlog-net
       - default
-    ports:
-      - 3900:3900
-      - 3901:3901
-      - 3902:3902
-      - 3903:3903
 
   setup:
     container_name: music-play-setup
