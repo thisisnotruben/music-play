@@ -1,0 +1,83 @@
+name: music-play
+services:
+
+  search:
+    image: solr:10.1-slim
+    container_name: music-play-search
+    healthcheck:
+      test: solr status
+      start_period: 5s
+    volumes:
+      - search-data:/var/solr
+    networks:
+      - rarlog-net
+      - default
+
+  storage:
+    image: dxflrs/garage:v2.6.0
+    container_name: music-play-storage
+    command: /garage server --single-node --default-bucket --default-access-key
+    environment:
+        GARAGE_DEFAULT_ACCESS_KEY: ${GARAGE_DEFAULT_ACCESS_KEY}
+        GARAGE_DEFAULT_SECRET_KEY: ${GARAGE_DEFAULT_SECRET_KEY}
+        GARAGE_DEFAULT_BUCKET: ${GARAGE_DEFAULT_BUCKET}
+    healthcheck:
+      test: ["CMD", "/garage", "health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    volumes:
+        - storage-data:/var/lib/garage
+        - ./storage-config.toml:/etc/garage.toml
+    networks:
+      - rarlog-net
+      - default
+    ports:
+      - 3900:3900
+      - 3901:3901
+      - 3902:3902
+      - 3903:3903
+
+  setup:
+    container_name: music-play-setup
+    build:
+        context: .
+        dockerfile_inline: |
+          FROM alpine:3
+          RUN apk add curl jq
+          COPY setup.sh /opt/setup.sh
+          COPY search-config.zip /etc/search-config.zip
+          RUN chown root:root /opt/setup.sh
+          RUN chown root:root /etc/search-config.zip
+          RUN chmod +x /opt/setup.sh
+          CMD /bin/sh -c /opt/setup.sh
+    env_file: backend/.env
+    depends_on:
+      search:
+          condition: service_healthy
+      storage:
+          condition: service_healthy
+
+  backend:
+    build: backend
+    container_name: music-play-backend
+    env_file: backend/.env
+    volumes:
+        - backend-data:/var
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    networks:
+      - rarlog-net
+      - default
+
+volumes:
+  search-data:
+  storage-data:
+  backend-data:
+
+networks:
+  rarlog-net:
+    name: rarlog-net
+    external: true
