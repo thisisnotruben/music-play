@@ -1,7 +1,19 @@
 name: music-play
 services:
 
-  search:
+  music-play-auth:
+    image: quay.io/keycloak/keycloak:26.8
+    container_name: music-play-auth
+    command: start-dev --health-enabled=true --verbose --import-realm
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KC_BOOTSTRAP_ADMIN_USERNAME}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_BOOTSTRAP_ADMIN_PASSWORD}
+    volumes:
+      - ./auth-realm.json:/opt/keycloak/data/import/realm-export.json
+    # ports:
+      # - "8082:8080"
+
+  music-play-search:
     image: solr:10.1-slim
     container_name: music-play-search
     ulimits:
@@ -13,11 +25,13 @@ services:
       start_period: 5s
     volumes:
       - search-data:/var/solr
+    # ports:
+      # - "8983:8983"
     networks:
       - rarlog-net
       - default
 
-  storage:
+  music-play-storage:
     image: dxflrs/garage:v2.6.0
     container_name: music-play-storage
     command: /garage server --single-node --default-bucket --default-access-key
@@ -34,6 +48,8 @@ services:
     volumes:
         - storage-data:/var/lib/garage
         - ./storage-config.toml:/etc/garage.toml
+    # ports:
+      # - "3903:3903"
     networks:
       - rarlog-net
       - default
@@ -51,28 +67,54 @@ services:
           RUN chown root:root /etc/search-config.zip
           RUN chmod +x /opt/setup.sh
           CMD /bin/sh -c /opt/setup.sh
-    env_file: backend/.env
+    environment:
+      JAMENDO_SEEDED: ${JAMENDO_SEEDED}
+      STORAGE_API_HOST: ${STORAGE_API_HOST}
+      STORAGE_ACCESS_TOKEN: ${STORAGE_ACCESS_TOKEN}
+      STORAGE_IMAGE_BUCKET: ${GARAGE_DEFAULT_BUCKET}
+      SEARCH_HOST: ${SEARCH_HOST}
+      SEARCH_COLLECTION: ${SEARCH_COLLECTION}
+      DB_PATH: ${DB_PATH}
+      DB_USER: ${DB_USER}
+      DB_PASS: ${DB_PASS}
+      AUTH_ISSUER_URI: ${AUTH_ISSUER_URI}
+      AUTH_JWK_SET_URI: ${AUTH_JWK_SET_URI}
+      AUTH_JWS_ALGORITHMS: ${AUTH_JWS_ALGORITHMS}
+      AUTH_AUDIENCES: ${AUTH_AUDIENCES} 
     depends_on:
-      search:
+      music-play-search:
           condition: service_healthy
-      storage:
+      music-play-storage:
           condition: service_healthy
 
-  backend:
-    build: backend
+  music-play-backend:
+    # build: backend
     image: git.rarlog.me/root/music-play_backend:latest
-    # container_name: music-play-backend
-    env_file: backend/.env
+    container_name: music-play-backend
+    environment:
+      JAMENDO_API_BASE_PATH: ${JAMENDO_API_BASE_PATH}
+      JAMENDO_API_KEY: ${JAMENDO_API_KEY}
+      JAMENDO_LIMIT: ${JAMENDO_LIMIT}
+      JAMENDO_SEEDED: ${JAMENDO_SEEDED}
+      SEARCH_HOST: ${SEARCH_HOST}
+      SEARCH_COLLECTION: ${SEARCH_COLLECTION}
+      STORAGE_HOST: ${STORAGE_HOST}
+      STORAGE_REGION_NAME: ${STORAGE_REGION_NAME}
+      GARAGE_DEFAULT_ACCESS_KEY: ${GARAGE_DEFAULT_ACCESS_KEY}
+      GARAGE_DEFAULT_SECRET_KEY: ${GARAGE_DEFAULT_SECRET_KEY}
+      GARAGE_DEFAULT_BUCKET: ${GARAGE_DEFAULT_BUCKET}
     volumes:
         - backend-data:/var
     depends_on:
       setup:
         condition: service_completed_successfully
+    # ports:
+      # - "8080:8080"
     networks:
       - rarlog-net
       - default
 
-  frontend:
+  music-play-frontend:
     build:
       context: .
       dockerfile_inline: |
@@ -81,7 +123,18 @@ services:
         RUN unzip /tmp/latest.zip -d /var/www
         COPY Caddyfile /etc/caddy/Caddyfile
     container_name: music-play-frontend
-    env_file: .env.frontend
+    environment:
+      VITE_API_URL: ${VITE_API_URL}
+      VITE_APP_NAME: ${VITE_APP_NAME}
+      VITE_KEYCLOAK_URL: ${VITE_KEYCLOAK_URL}
+      VITE_KEYCLOAK_REALM: ${VITE_KEYCLOAK_REALM}
+      VITE_KEYCLOAK_CLIENT_ID: ${VITE_KEYCLOAK_CLIENT_ID}
+      VITE_KEYCLOAK_ACCOUNT_CONSOLE_URL: ${VITE_KEYCLOAK_ACCOUNT_CONSOLE_URL}
+      VITE_IS_DEMO: ${VITE_IS_DEMO}
+      VITE_DEMO_USER: ${VITE_DEMO_USER}
+      VITE_DEMO_PASS: ${VITE_DEMO_PASS}
+    # ports:
+      # - "8081:80"
     networks:
       - rarlog-net
 
