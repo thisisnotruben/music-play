@@ -27,3 +27,14 @@ docker volume rm music-play_backend-data
 ```sql
 INSERT INTO APP_USER (id, email, first_name, last_name, user_id) values (0, 'user@mail.com', 'John', 'Doe', 'c4772c5d-f103-4ed8-9ee0-ca5074dfd2cc');
 ```
+
+## Keycloak
+Get an access token
+```bash
+curl -X POST "https://auth.rarlog.me/realms/demo/protocol/openid-connect/token" \
+  -H "Content-Type: application/x-www-form-urlencoded" \
+  -d "grant_type=password" \
+  -d "client_id=music-play-frontend" \
+  -d "username=user" \
+  -d "password=user123" | jq '.access_token'
+```
