@@ -21,6 +21,7 @@ BUCKET_INFO=$(curl --request GET \
 BUCKET_ID=$(echo $BUCKET_INFO | jq -r '.id')
 
 # https://garagehq.deuxfleurs.fr/api/garage-admin-v2.html#tag/Bucket/operation/UpdateBucket
+# Bucket size is 50MB
 curl --request POST \
   --url "$STORAGE_API_HOST/UpdateBucket?id=$BUCKET_ID" \
   --header "Authorization: Bearer $STORAGE_ACCESS_TOKEN" \
@@ -29,6 +30,9 @@ curl --request POST \
   "websiteAccess": {
     "enabled": true,
     "indexDocument": "index.html"
+  },
+  "quotas": {
+    "maxSize": 50000000
   }
 }'
 

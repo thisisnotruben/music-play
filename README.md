@@ -1,5 +1,10 @@
 # README
 
+## Caveats
+- Bucket max size is 50MB.
+- Only pulled from 50 artists.
+    - After pulling set `JAMENDO_SEEDED` to `false` in the `.env`.
+
 ## Links
 
 - [Frontend](https://music-play-frontend-demo.rarlog.me)
@@ -37,4 +42,11 @@ curl -X POST "https://auth.rarlog.me/realms/demo/protocol/openid-connect/token" 
   -d "client_id=music-play-frontend" \
   -d "username=user" \
   -d "password=user123" | jq '.access_token'
+```
+
+## Build & push
+```bash
+docker login https://git.rarlog.me
+docker build -t git.rarlog.me/root/music-play_backend .
+docker push git.rarlog.me/root/music-play_backend
 ```

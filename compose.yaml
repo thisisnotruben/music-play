@@ -4,6 +4,10 @@ services:
   search:
     image: solr:10.1-slim
     container_name: music-play-search
+    ulimits:
+      nofile:
+        soft: 65000
+        hard: 65000
     healthcheck:
       test: solr status
       start_period: 5s
@@ -56,7 +60,8 @@ services:
 
   backend:
     build: backend
-    container_name: music-play-backend
+    image: git.rarlog.me/root/music-play_backend:latest
+    # container_name: music-play-backend
     env_file: backend/.env
     volumes:
         - backend-data:/var
@@ -66,6 +71,19 @@ services:
     networks:
       - rarlog-net
       - default
+
+  frontend:
+    build:
+      context: .
+      dockerfile_inline: |
+        FROM caddy:alpine
+        RUN wget -O /tmp/latest.zip https://git.rarlog.me/root/music-play_frontend/releases/download/latest/latest.zip 
+        RUN unzip /tmp/latest.zip -d /var/www
+        COPY Caddyfile /etc/caddy/Caddyfile
+    container_name: music-play-frontend
+    env_file: .env.frontend
+    networks:
+      - rarlog-net
 
 volumes:
   search-data:
