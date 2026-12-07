@@ -1,24 +1,43 @@
 # README
 
+## Run locally
+
+
+Go to this [**link**](http://localhost:8082) after running the command below, a **caveat** is to [delete local storage](#Volumes) before running this command if ran prior.
+```bash
+docker compose -f compose-local.yaml up -d
+```
+To remove
+```bash
+docker compose -f compose-local.yaml down
+```
+
 ## Caveats
 - Bucket max size is 50MB.
-- Only pulled from 50 artists.
+- Only pulled from 50 artists & not all artists have albums not tracks?
     - After pulling set `JAMENDO_SEEDED` to `false` in the `.env`.
 
 ## Links
 
 - [Frontend](https://music-play-frontend-demo.rarlog.me)
+    - [Local link](http://localhost:8082)
 - [Database](https://music-play-backend-demo.rarlog.me/h2-console)
+    - [Local link](http://localhost:8083)
     - ```jdbc:h2:file:/var/backend_data```
     - `admin`
     - `!3&$0H17!Q#kf&vYMG4%`
 - [Storage](https://music-play-storage-demo.rarlog.me)
+    - [Local link](http://localhost:3903)
     - `uhXZ+bmWgBNZFLdH1VFywlsgmbNpeb6ujCC/DAHdgaY=`
 - [Search](https://music-play-search-demo.rarlog.me)
+    - [Local link](http://localhost:3903)
+- [Auth local link](http://localhost:8081)
 
 ### Open API
 - [Ui](https://music-play-backend-demo.rarlog.me/swagger-ui/index.html)
+    - [Local link](http://localhost:8083/swagger-ui/index.html)
 - [Json](https://music-play-backend-demo.rarlog.me/v3/api-docs)
+    - [Local link](http://localhost:8083/v3/api-docs)
 
 ## Volumes
 To delete docker volumes:
