@@ -3,7 +3,7 @@
 ## Run locally
 
 
-Go to this [**link**](http://localhost:8082) after running the command below, a **caveat** is to [delete local storage](#Volumes) before running this command if ran prior.
+Go to this [**link**](http://localhost:8082) after running the command below, a **caveat** is to [delete local storage](#volumes) before running this command if ran prior.
 ```bash
 docker compose -f compose-local.yaml up -d
 ```
@@ -22,7 +22,7 @@ docker compose -f compose-local.yaml down
 - [Frontend](https://music-play-frontend-demo.rarlog.me)
     - [Local link](http://localhost:8082)
 - [Database](https://music-play-backend-demo.rarlog.me/h2-console)
-    - [Local link](http://localhost:8083)
+    - [Local link](http://localhost:8083/h2-console)
     - ```jdbc:h2:file:/var/backend_data```
     - `admin`
     - `!3&$0H17!Q#kf&vYMG4%`
@@ -30,7 +30,7 @@ docker compose -f compose-local.yaml down
     - [Local link](http://localhost:3903)
     - `uhXZ+bmWgBNZFLdH1VFywlsgmbNpeb6ujCC/DAHdgaY=`
 - [Search](https://music-play-search-demo.rarlog.me)
-    - [Local link](http://localhost:3903)
+    - [Local link](http://localhost:8983)
 - [Auth local link](http://localhost:8081)
 
 ### Open API
