@@ -85,7 +85,7 @@ services:
 
   music-play-backend:
     # build: backend
-    image: git.rarlog.me/root/music-play_backend:local
+    image: docker pull ghcr.io/thisisnotruben/music-play_backend:latest
     container_name: music-play-backend
     environment:
       JAMENDO_API_BASE_PATH: ${JAMENDO_API_BASE_PATH}
@@ -120,7 +120,7 @@ services:
       context: .
       dockerfile_inline: |
         FROM caddy:alpine
-        RUN wget -O /tmp/latest.zip https://git.rarlog.me/root/music-play_frontend/releases/download/latest/latest-local.zip
+        RUN wget -O /tmp/latest.zip https://github.com/thisisnotruben/music-play_frontend/releases/download/local/latest-local.zip
         RUN unzip /tmp/latest.zip -d /var/www
         COPY Caddyfile /etc/caddy/Caddyfile
     container_name: music-play-frontend
