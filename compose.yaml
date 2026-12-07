@@ -1,17 +1,23 @@
 name: music-play
 services:
 
-  music-play-auth:
-    image: quay.io/keycloak/keycloak:26.8
-    container_name: music-play-auth
-    command: start-dev --health-enabled=true --verbose --import-realm
-    environment:
-      KC_BOOTSTRAP_ADMIN_USERNAME: ${KC_BOOTSTRAP_ADMIN_USERNAME}
-      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_BOOTSTRAP_ADMIN_PASSWORD}
-    volumes:
-      - ./auth-realm.json:/opt/keycloak/data/import/realm-export.json
-    # ports:
-      # - "8082:8080"
+  # music-play-auth:
+  #   image: quay.io/keycloak/keycloak:26.8
+  #   container_name: music-play-auth
+  #   command: start-dev --health-enabled=true --verbose --import-realm
+  #   environment:
+  #     KC_BOOTSTRAP_ADMIN_USERNAME: ${KC_BOOTSTRAP_ADMIN_USERNAME}
+  #     KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_BOOTSTRAP_ADMIN_PASSWORD}
+  #     KC_HEALTH_ENABLED: ${KC_HEALTH_ENABLED}
+  #   healthcheck:
+  #     test: ["CMD-SHELL", "curl --head -fsS http://localhost:9000/health/ready | echo $?"]
+  #     interval: 30s
+  #     timeout: 10s
+  #     retries: 3
+  #   volumes:
+  #     - ./auth-realm.json:/opt/keycloak/data/import/realm-export.json
+  #   ports:
+  #     - "8081:8080"
 
   music-play-search:
     image: solr:10.1-slim
@@ -26,7 +32,7 @@ services:
     volumes:
       - search-data:/var/solr
     # ports:
-      # - "8983:8983"
+    #   - "8983:8983"
     networks:
       - rarlog-net
       - default
@@ -49,7 +55,7 @@ services:
         - storage-data:/var/lib/garage
         - ./storage-config.toml:/etc/garage.toml
     # ports:
-      # - "3903:3903"
+    #   - "3903:3903"
     networks:
       - rarlog-net
       - default
@@ -74,18 +80,14 @@ services:
       STORAGE_IMAGE_BUCKET: ${GARAGE_DEFAULT_BUCKET}
       SEARCH_HOST: ${SEARCH_HOST}
       SEARCH_COLLECTION: ${SEARCH_COLLECTION}
-      DB_PATH: ${DB_PATH}
-      DB_USER: ${DB_USER}
-      DB_PASS: ${DB_PASS}
-      AUTH_ISSUER_URI: ${AUTH_ISSUER_URI}
-      AUTH_JWK_SET_URI: ${AUTH_JWK_SET_URI}
-      AUTH_JWS_ALGORITHMS: ${AUTH_JWS_ALGORITHMS}
-      AUTH_AUDIENCES: ${AUTH_AUDIENCES} 
+      STARTUP_SEEDED: ${STARTUP_SEEDED}
     depends_on:
       music-play-search:
-          condition: service_healthy
+        condition: service_healthy
       music-play-storage:
-          condition: service_healthy
+        condition: service_healthy
+      # music-play-auth:
+      #   condition: service_healthy
 
   music-play-backend:
     # build: backend
@@ -103,13 +105,21 @@ services:
       GARAGE_DEFAULT_ACCESS_KEY: ${GARAGE_DEFAULT_ACCESS_KEY}
       GARAGE_DEFAULT_SECRET_KEY: ${GARAGE_DEFAULT_SECRET_KEY}
       GARAGE_DEFAULT_BUCKET: ${GARAGE_DEFAULT_BUCKET}
+      DB_PATH: ${DB_PATH}
+      DB_USER: ${DB_USER}
+      DB_PASS: ${DB_PASS}
+      AUTH_ISSUER_URI: ${AUTH_ISSUER_URI}
+      AUTH_JWK_SET_URI: ${AUTH_JWK_SET_URI}
+      AUTH_JWS_ALGORITHMS: ${AUTH_JWS_ALGORITHMS}
+      AUTH_AUDIENCES: ${AUTH_AUDIENCES}
+      SEARCH_SEEDED: ${SEARCH_SEEDED}
     volumes:
         - backend-data:/var
     depends_on:
       setup:
         condition: service_completed_successfully
     # ports:
-      # - "8080:8080"
+    #    - "8083:8080"
     networks:
       - rarlog-net
       - default
@@ -119,22 +129,12 @@ services:
       context: .
       dockerfile_inline: |
         FROM caddy:alpine
-        RUN wget -O /tmp/latest.zip https://git.rarlog.me/root/music-play_frontend/releases/download/latest/latest.zip 
+        RUN wget -O /tmp/latest.zip https://git.rarlog.me/root/music-play_frontend/releases/download/latest/latest.zip
         RUN unzip /tmp/latest.zip -d /var/www
         COPY Caddyfile /etc/caddy/Caddyfile
     container_name: music-play-frontend
-    environment:
-      VITE_API_URL: ${VITE_API_URL}
-      VITE_APP_NAME: ${VITE_APP_NAME}
-      VITE_KEYCLOAK_URL: ${VITE_KEYCLOAK_URL}
-      VITE_KEYCLOAK_REALM: ${VITE_KEYCLOAK_REALM}
-      VITE_KEYCLOAK_CLIENT_ID: ${VITE_KEYCLOAK_CLIENT_ID}
-      VITE_KEYCLOAK_ACCOUNT_CONSOLE_URL: ${VITE_KEYCLOAK_ACCOUNT_CONSOLE_URL}
-      VITE_IS_DEMO: ${VITE_IS_DEMO}
-      VITE_DEMO_USER: ${VITE_DEMO_USER}
-      VITE_DEMO_PASS: ${VITE_DEMO_PASS}
     # ports:
-      # - "8081:80"
+    #   - "8082:80"
     networks:
       - rarlog-net
 
@@ -142,7 +142,6 @@ volumes:
   search-data:
   storage-data:
   backend-data:
-
 networks:
   rarlog-net:
     name: rarlog-net

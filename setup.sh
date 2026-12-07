@@ -2,7 +2,7 @@
 
 # Commented out varia bles are injected runtime
 
-if [[ $JAMENDO_SEEDED == "true" ]]; then
+if [[ $STARTUP_SEEDED == "true" ]]; then
     echo "Already configured, exiting."
     exit 0
 fi
