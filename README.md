@@ -6,7 +6,7 @@ Once downloaded rename `.env.example` -> `.env`
 
 Go to this [**link**](http://localhost:8082) after running the command below, a **caveat** is to [delete local storage](#volumes) before running this command if ran prior.
 ```bash
-docker compose -f compose-local.yaml up -d
+docker compose -f compose-local.yaml up
 ```
 To remove
 ```bash
