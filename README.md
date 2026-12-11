@@ -20,9 +20,9 @@ docker compose -f compose-local.yaml down
 
 ## Links
 
-- [Frontend](https://music-play-frontend-demo.rarlog.me)
+- [Frontend](https://music-play-demo.rarlog.me)
     - [Local link](http://localhost:8082)
-- [Database](https://music-play-backend-demo.rarlog.me/h2-console)
+- [Database](https://music-play-demo.rarlog.me/h2-console)
     - [Local link](http://localhost:8083/h2-console)
     - ```jdbc:h2:file:/var/backend_data```
     - `admin`
@@ -35,9 +35,9 @@ docker compose -f compose-local.yaml down
 - [Auth local link](http://localhost:8081)
 
 ### Open API
-- [Ui](https://music-play-backend-demo.rarlog.me/swagger-ui/index.html)
+- [Ui](https://music-play-demo.rarlog.me/swagger-ui/index.html)
     - [Local link](http://localhost:8083/swagger-ui/index.html)
-- [Json](https://music-play-backend-demo.rarlog.me/v3/api-docs)
+- [Json](https://music-play-demo.rarlog.me/v3/api-docs)
     - [Local link](http://localhost:8083/v3/api-docs)
 
 ## Volumes
